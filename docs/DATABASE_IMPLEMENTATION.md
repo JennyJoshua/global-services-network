@@ -47,7 +47,7 @@ Private/server-only: profile_contacts, user_roles, verification_submissions, enq
 
 The migration and test suite passed on a disposable PostgreSQL 15 instance in an isolated build sandbox. The stub-based CI job also passed against PostgreSQL 17. In addition, the full Supabase local-stack CI job started Supabase CLI 3.5.0, reset the local database, applied this migration, ran the same authorization suite against the real local Auth and Storage schemas, and stopped the disposable stack successfully.
 
-This is strong local integration evidence, but it does **not** validate a hosted Supabase project. Supabase security/performance advisors, actual uploaded-file content inspection, and a final hosted-environment configuration review remain pre-hosted gates.
+This is strong local integration evidence, but it does **not** validate a hosted Supabase project. The full-stack CI job now also runs local Supabase security/performance advisors and fails on error-level findings. Actual uploaded-file content inspection and a final hosted-environment configuration review remain pre-hosted gates.
 
 ## Not included
 
