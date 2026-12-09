@@ -74,6 +74,8 @@ jobs:
             echo "Applying $migration"
             psql -v ON_ERROR_STOP=1 -f "$migration"
           done
+      - name: Load local Pacific reference data
+        run: psql -v ON_ERROR_STOP=1 -f supabase/seed.sql
       - name: Run database authorization tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/database/001_marketplace_security.sql
 
@@ -85,7 +87,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
       - name: Set up Supabase CLI
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
           version: 3.5.0
       - name: Start disposable Supabase stack

@@ -9,8 +9,9 @@ insert into auth.users(id,email) values
 ('20000000-0000-4000-8000-000000000001','provider-a@example.test'),
 ('30000000-0000-4000-8000-000000000001','outsider@example.test');
 
-insert into public.service_categories(id,slug,name)
-values ('40000000-0000-4000-8000-000000000001','home-repairs','Home repairs');
+insert into public.service_categories(id,parent_id,slug,name)
+values ('40000000-0000-4000-8000-000000000001',
+  (select id from public.service_categories where slug='home-property'),'home-repairs','Home repairs');
 
 create schema if not exists test_helpers;
 grant usage on schema test_helpers to public;
@@ -166,6 +167,22 @@ select test_helpers.assert_true((select count(*)=0 from storage.objects),
   'anonymous users cannot read verification evidence');
 select test_helpers.assert_raises($$select * from private.profile_contacts$$,'permission denied');
 reset role;
+
+select test_helpers.assert_true((select count(*)=20 from public.countries where is_active),
+  'the local Pacific country/currency seed contains 20 active locations');
+select test_helpers.assert_true((select count(*)=9 from public.service_categories where parent_id is null and is_active),
+  'the initial service taxonomy has nine top-level categories');
+select test_helpers.assert_true((select count(*)=45 from public.service_categories where parent_id is not null and is_active),
+  'the initial service taxonomy has 44 seeded subcategories plus the test fixture');
+select test_helpers.assert_true(not exists(
+  select 1 from public.service_categories c
+  left join public.service_categories p on p.id=c.parent_id
+  where c.parent_id is not null and p.id is null
+), 'every service subcategory has a valid parent');
+select test_helpers.assert_true((select default_currency='PGK' from public.countries where code='PG'),
+  'Papua New Guinea uses PGK as its default currency');
+select test_helpers.assert_true((select default_currency='FJD' from public.countries where code='FJ'),
+  'Fiji uses FJD as its default currency');
 
 select test_helpers.assert_true(
   not exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace

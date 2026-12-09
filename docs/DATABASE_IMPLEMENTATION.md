@@ -37,6 +37,10 @@ The follow-up migration `20261209112610_rls_policy_optimization.sql` preserves t
 
 CI applies every migration in timestamp order. The full Supabase local-stack job runs security and performance advisors with `--fail-on warn`, making any remaining warning a blocking check.
 
+## Local reference data
+
+`supabase/seed.sql` provides the initial 20-location Pacific country/currency baseline and a 9-parent/44-child service taxonomy for local development. It is loaded after migrations by local Supabase reset and by the PostgreSQL stub CI job. It is intentionally not a hosted migration. See `docs/REFERENCE_DATA.md` for the category tree, country codes and promotion rules.
+
 ## Test coverage
 
 `supabase/tests/database/001_marketplace_security.sql` exercises:
