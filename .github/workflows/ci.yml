@@ -68,8 +68,12 @@ jobs:
           sudo apt-get install -y postgresql-client
       - name: Bootstrap minimal Supabase Auth and Storage test contracts
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/database/000_supabase_test_stubs.sql
-      - name: Apply marketplace migration
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261209105831_core_marketplace_schema.sql
+      - name: Apply all marketplace migrations
+        run: |
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying $migration"
+            psql -v ON_ERROR_STOP=1 -f "$migration"
+          done
       - name: Run database authorization tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/database/001_marketplace_security.sql
 
@@ -97,7 +101,7 @@ jobs:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/database/001_marketplace_security.sql
       - name: Run local Supabase security and performance advisors
-        run: supabase db advisors --type all --level warn --fail-on error
+        run: supabase db advisors --type all --level warn --fail-on warn
       - name: Stop disposable Supabase stack
         if: always()
         run: supabase stop --no-backup
