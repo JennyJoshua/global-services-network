@@ -1,0 +1,60 @@
+# Database implementation — first migration
+
+**Status:** Draft implementation; no hosted database is configured or changed.
+
+## Generated migration
+
+- File: `supabase/migrations/20261209105831_core_marketplace_schema.sql`
+- Generated using Supabase CLI 3.5.0 after `supabase init` and `supabase migration new core_marketplace_schema`.
+- Local project configuration: `supabase/config.jsonc` (PostgreSQL 17).
+- The private schema is deliberately absent from the Data API exposed-schema list.
+
+## Included entities
+
+Public/API-facing: countries, service_categories, profiles, provider_accounts, provider_services, enquiries, quotes, jobs, conversations, messages and reviews.
+
+Private/server-only: profile_contacts, user_roles, verification_submissions, enquiry_invites, reports, moderation_actions and audit_events.
+
+## Enforcement implemented
+
+- RLS enabled on every public and private application table.
+- Private schema usage and table privileges are denied to anonymous/authenticated client roles; trusted `service_role` receives the server-side grants it needs.
+- Provider registration is draft-only; owners cannot change their provider type, approval status or verification status.
+- Only approved providers can activate services or submit quotes, and quote submission requires a server-managed enquiry invitation.
+- Quote acceptance is a transaction-safe database function that locks the enquiry, accepts one quote, declines competing quotes, closes the enquiry and creates immutable job snapshots.
+- Job transitions are restricted by actor and current state.
+- Messages require the authenticated sender to be a conversation participant.
+- Reviews require the customer on a completed job; a unique job constraint prevents duplicate reviews.
+- Verification evidence is stored in a private bucket with a 10 MiB object limit, PDF/JPEG/PNG allowlist, owner/submission-scoped paths and a database upload policy that serializes uploads and caps each submission at five objects.
+- Private contact, role, verification, report, moderation and audit data are not exposed through the public Data API.
+
+## Test coverage
+
+`supabase/tests/database/001_marketplace_security.sql` exercises:
+
+- Provider self-approval and self-assigned privileged-role rejection.
+- Private-schema access denial.
+- Enquiry and quote isolation between unrelated customers.
+- Evidence upload ownership and five-object limit; anonymous evidence read denial.
+- Quote acceptance idempotency and job lifecycle.
+- Message sender spoofing rejection.
+- Completed-job review and duplicate-review rejection.
+- RLS enabled on all public/private base tables.
+
+`000_supabase_test_stubs.sql` supplies only the minimum Auth and Storage schema/function contracts needed by the SQL harness.
+
+## Validation status and limits
+
+The migration and test suite passed on a disposable PostgreSQL 15 instance in an isolated build sandbox. The harness uses minimal Auth/Storage stubs; it does **not** claim that the full Supabase local stack, Supabase advisors, Storage service, or hosted Supabase have been tested.
+
+The CI job added with this change repeats the migration and SQL security tests against PostgreSQL 17. A later integration gate must run `supabase start`, Supabase advisors and real Storage tests before any hosted database is selected.
+
+## Not included
+
+- No hosted Supabase project creation, linking or migration.
+- No production deployment.
+- No public signup, provider onboarding, admin UI or application data access code yet.
+- No automatic verification decisions or background checks.
+- No payment, escrow or wallet tables.
+
+The server application must validate actual file content (not just MIME headers), generate opaque evidence object names, create verification submission metadata through trusted server code, and never expose the service-role key to the browser.
