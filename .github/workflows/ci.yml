@@ -34,3 +34,41 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
+
+  database-security:
+    name: PostgreSQL migration and RLS security tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gsn_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gsn_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: gsn_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Bootstrap minimal Supabase Auth and Storage test contracts
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/database/000_supabase_test_stubs.sql
+      - name: Apply marketplace migration
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261209105831_core_marketplace_schema.sql
+      - name: Run database authorization tests
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/database/001_marketplace_security.sql
