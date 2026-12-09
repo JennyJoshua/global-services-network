@@ -48,7 +48,7 @@ on conflict(slug) do update set
   is_active=true;
 
 insert into public.service_categories(id,parent_id,slug,name,description,display_order,is_active)
-select v.id,p.id,v.slug,v.name,v.description,v.display_order,true
+select v.id::uuid,p.id,v.slug,v.name,v.description,v.display_order,true
 from (values
 ('11000000-0000-4000-8000-000000000001','plumbing','Plumbing','Water systems, pipes, drains and plumbing repairs.',10,'home-property'),
 ('11000000-0000-4000-8000-000000000002','electrical','Electrical','Electrical installation, repairs and maintenance.',20,'home-property'),
