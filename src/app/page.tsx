@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const categories = [
   "Home repairs", "Cleaning", "Plumbing", "Electrical",
   "Transport", "Gardening", "Construction", "Professional services"
@@ -9,9 +11,9 @@ export default function HomePage() {
       <a className="skip-link" href="#main">Skip to content</a>
       <header style={{ background: "var(--surface)", borderBottom: "1px solid var(--line)" }}>
         <div className="container" style={{ minHeight: 68, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <a href="/" aria-label="Global Services Network home" style={{ fontWeight: 800, letterSpacing: "-.03em" }}>
+          <Link href="/" aria-label="Global Services Network home" style={{ fontWeight: 800, letterSpacing: "-.03em" }}>
             <span style={{ color: "var(--brand)" }}>Global</span> Services Network
-          </a>
+          </Link>
           <nav aria-label="Main navigation" style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 14 }}>
             <a href="#categories">Explore services</a>
             <a href="#providers">For providers</a>
