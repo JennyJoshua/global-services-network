@@ -19,7 +19,7 @@ The web application must not treat client-side checks as authorization. Server a
 - provider_services: service offerings and service areas.
 - service_categories: hierarchical category taxonomy.
 - private.verification_submissions: private evidence metadata and review state.
-- enquiries, quotes and jobs: customer request, provider responses, accepted work and lifecycle.
+- enquiries, private enquiry_invites, quotes and jobs: customer request, server-managed provider invitations, responses, accepted work and lifecycle.
 - conversations and messages: participant-scoped communication.
 - reviews: completed-job feedback.
 - private.reports and moderation_actions: abuse reports and decisions.
@@ -27,7 +27,7 @@ The web application must not treat client-side checks as authorization. Server a
 
 See [Secure data model](SECURE_DATA_MODEL.md) for the proposed entities, access boundaries, integrity constraints and negative authorization tests.
 
-No migration is applied in this repository foundation milestone. The schema is designed and reviewed before selecting or connecting a hosted database.
+The first migration is present under `supabase/migrations/` and is tested against a disposable PostgreSQL harness. The full Supabase local stack and hosted database have not been connected or migrated.
 
 ## Data access principles
 - Deny by default; enable RLS on every user-owned table in exposed schemas.

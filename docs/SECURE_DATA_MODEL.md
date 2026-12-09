@@ -1,6 +1,6 @@
 # Secure data model — design specification
 
-**Status:** Design only. Not applied to any Supabase project.
+**Status:** Design plus first migration draft. The migration has been exercised against a disposable PostgreSQL 15 database with minimal Supabase auth/storage test stubs; it has not been run with the full Supabase local stack or applied to any hosted project.
 
 This document is the contract for the first database migration. It separates public discovery data from private identity, contact, verification and moderation data.
 
@@ -39,7 +39,8 @@ Do not create public views over private tables unless the view is explicitly des
 | provider_accounts | public | Individual/business provider type, public business name, approval and verification state | Owner read; public read only for approved provider records; admin decision |
 | provider_services | public | Provider service descriptions, category, indicative price and service area | Owner manage own drafts; public read active services from approved providers |
 | verification_submissions | private | Evidence object keys, submission status, reviewer decision and timestamps | Submitter limited metadata; reviewer/admin access; evidence files private |
-| enquiries | public | Customer service request, category, location description and lifecycle state | Customer and eligible providers only |
+| enquiries | public | Customer service request, category, location description and lifecycle state | Customer and explicitly invited providers only |
+| enquiry_invites | private | Server-managed provider invitations for a specific enquiry | Trusted server-side workflow only |
 | quotes | public | Provider scoped quote, estimate, currency, validity and response state | Customer who owns enquiry and invited/eligible provider |
 | jobs | public | Accepted quote and job progress | Customer and selected provider only |
 | conversations | public | Conversation bound to an enquiry/job and participants | Participants only |
@@ -71,7 +72,8 @@ Do not create public views over private tables unless the view is explicitly des
 ### Verification evidence
 
 - Private Storage bucket only; no public bucket or permanent public URL.
-- Maximum five files per submission, each no larger than 10 MiB.
+- Maximum five files per submission, each no larger than 10 MiB; the bucket policy serializes uploads per submission and enforces the count.
+- Object path format is generated server-side as `user_id/submission_id/opaque_file_id`; original filenames are not used as paths.
 - Allowlisted PDF/JPEG/PNG formats; validate actual content as well as declared MIME type.
 - Generate object names server-side; never use the submitted filename as the storage path.
 - Keep the object key and review metadata private.
@@ -125,12 +127,11 @@ Do not create public views over private tables unless the view is explicitly des
 
 ## Migration and verification plan
 
-1. Generate the migration through the Supabase CLI after the local project configuration is initialized. Current CLI v3 uses supabase/config.jsonc by default; it also targets the local stack by default. Do not assume a CLI command targets production.
-2. Apply only to a disposable local database first.
-3. Add SQL-level policy tests and negative authorization tests before wiring application forms.
-4. Run Supabase security and performance advisors against the test database.
-5. Review generated SQL, grants, default privileges, storage policies and any views/functions.
-6. Commit the reviewed migration and CI evidence.
-7. Only after explicit approval, select/create a hosted Supabase project and apply the migration there.
+1. The first migration was generated with Supabase CLI 3.5.0 and is stored at `supabase/migrations/20261209105831_core_marketplace_schema.sql`.
+2. The migration currently applies to a disposable PostgreSQL 15 test database using minimal stubs for Supabase Auth and Storage. This validates SQL structure and tested RLS behavior, but is not a substitute for `supabase start` against the full Supabase stack.
+3. The committed test harness and GitHub Actions job repeat the migration and negative authorization tests against PostgreSQL 17.
+4. Before hosted use, run the full Supabase local stack, inspect Supabase advisors, validate Storage behavior and MIME-content inspection, and review all grants/policies.
+5. Commit reviewed migration and CI evidence.
+6. Only after explicit approval, select/create a hosted Supabase project and apply the migration there.
 
 **No hosted database has been selected, created, connected or changed as part of this design.**

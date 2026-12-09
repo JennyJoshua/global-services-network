@@ -1,0 +1,2 @@
+-- No demo or production seed records are included in the initial schema migration.
+-- Add reviewed reference data in a separate, explicitly approved seed change.
