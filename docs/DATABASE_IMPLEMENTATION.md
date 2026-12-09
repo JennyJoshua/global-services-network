@@ -28,6 +28,15 @@ Private/server-only: profile_contacts, user_roles, verification_submissions, enq
 - Verification evidence is stored in a private bucket with a 10 MiB object limit, PDF/JPEG/PNG allowlist, owner/submission-scoped paths and a database upload policy that serializes uploads and caps each submission at five objects.
 - Private contact, role, verification, report, moderation and audit data are not exposed through the public Data API.
 
+## RLS performance follow-up
+
+The follow-up migration `20261209112610_rls_policy_optimization.sql` preserves the same authorization boundaries while:
+- Wrapping stable identity/helper calls in scalar subqueries so they are not re-evaluated per row.
+- Combining customer/invited-provider and public/owner SELECT rules into one policy per role/action, avoiding overlapping permissive policies.
+- Keeping anonymous public reads separate from authenticated owner reads so private helper functions are never required by the anonymous role.
+
+CI applies every migration in timestamp order. The full Supabase local-stack job runs security and performance advisors with `--fail-on warn`, making any remaining warning a blocking check.
+
 ## Test coverage
 
 `supabase/tests/database/001_marketplace_security.sql` exercises:
