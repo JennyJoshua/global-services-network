@@ -1,6 +1,6 @@
 # Secure data model — design specification
 
-**Status:** Design plus first migration draft. The migration has been exercised against a disposable PostgreSQL 15 database with minimal Supabase auth/storage test stubs; it has not been run with the full Supabase local stack or applied to any hosted project.
+**Status:** Design plus first migration. The migration has passed disposable PostgreSQL 15 and 17 stub-based tests and a full Supabase CLI 3.5.0 local-stack integration test; it has not been applied to any hosted project.
 
 This document is the contract for the first database migration. It separates public discovery data from private identity, contact, verification and moderation data.
 
