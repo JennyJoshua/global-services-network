@@ -87,7 +87,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
       - name: Set up Supabase CLI
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
           version: 3.5.0
       - name: Start disposable Supabase stack
