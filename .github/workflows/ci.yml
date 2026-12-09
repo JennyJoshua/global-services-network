@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "chore/**", "docs/**", "feat/**", "fix/**"]
+    branches: [main, "chore/**", "docs/**", "feat/**", "fix/**", "test/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -72,3 +72,32 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261209105831_core_marketplace_schema.sql
       - name: Run database authorization tests
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/database/001_marketplace_security.sql
+
+  supabase-local-integration:
+    name: Full Supabase local-stack integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+      - name: Start disposable Supabase stack
+        run: supabase start
+      - name: Reset local database and apply migrations
+        run: supabase db reset --local
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run authorization tests against Supabase Auth and Storage
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/tests/database/001_marketplace_security.sql
+      - name: Run local Supabase security and performance advisors
+        run: supabase db advisors --type all --level warn --fail-on error
+      - name: Stop disposable Supabase stack
+        if: always()
+        run: supabase stop --no-backup
